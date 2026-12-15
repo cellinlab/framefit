@@ -7,15 +7,22 @@ const $ = (id) => document.getElementById(id),
   tall = $("tall");
 const buf = document.createElement("canvas"),
   ctx = buf.getContext("2d");
+// Day 375 outputs. Keep the subtitle language independent of orientation.
+const bilingual = new Set(["小红书", "B 站", "YouTube", "X"]);
 const platforms = ["视频号", "抖音", "小红书", "B 站", "YouTube", "X"].map(
   (name, i) => {
     const f = document.createElement("figure"),
       c = document.createElement("canvas");
     c.width = i < 3 ? 270 : 640;
     c.height = i < 3 ? 480 : 360;
+    c.dataset.bilingual = String(bilingual.has(name));
     f.append(c);
     const label = document.createElement("figcaption");
-    label.textContent = name + " · " + (i < 3 ? "9:16" : "16:9");
+    label.textContent =
+      name +
+      " · " +
+      (i < 3 ? "9:16" : "16:9") +
+      (bilingual.has(name) ? " · 中英" : " · 中文");
     f.append(label);
     $("grid").append(f);
     return c;
@@ -179,9 +186,15 @@ function draw(c, vertical, i = -1) {
       g.fillText("造 物 日 记", vertical ? 203 : 182, vertical ? 137 : 78);
     }
     g.fillStyle = "#111a";
-    g.fillRect(W / 2 - 144, vertical ? 510 : 560, 288, 62);
+    const dual = c.dataset.bilingual === "true";
+    const baseline = vertical ? 542 : 588;
+    g.fillRect(W / 2 - 144, baseline - 32, 288, dual ? 73 : 50);
     g.fillStyle = "#fff";
-    g.fillText("这是口播字幕示例", W / 2, vertical ? 550 : 600);
+    g.fillText("这是口播字幕示例", W / 2, baseline);
+    if (dual) {
+      g.font = "600 19px system-ui";
+      g.fillText("Sample subtitles", W / 2, baseline + 27);
+    }
   }
   if (i >= 0 && on("mask")) {
     g.fillStyle = "#1019188a";
