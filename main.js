@@ -216,7 +216,7 @@ function render() {
     (mode === "demo"
       ? "示意图 · 开启摄像头，或导入横拍原片"
       : !model
-        ? "正在加载本地检测模型…"
+        ? "首次加载约 7 MB，稍候即可自动检测。也可先手动量头宽。"
         : "请让一个人正对镜头");
   if (r)
     msg =
@@ -276,9 +276,12 @@ function analyze() {
 }
 function snapshot(src, w, h) {
   if (w < h) throw Error("请横拍或导入横屏素材，再检查竖裁效果");
-  buf.width = Math.round((720 * w) / h);
-  buf.height = 720;
-  wide.width = buf.width;
+  const next = Math.round((720 * w) / h);
+  if (buf.width !== next || buf.height !== 720) {
+    buf.width = next;
+    buf.height = 720;
+    wide.width = next;
+  }
   ctx.drawImage(src, 0, 0, buf.width, 720);
 }
 function tick(t) {
@@ -309,7 +312,10 @@ function tick(t) {
         const left = 10 - (t - job.start) / 1000;
         $("report").textContent =
           "剩余 " + Math.ceil(Math.max(0, left)) + " 秒";
-        if (left <= 0) {
+        if (
+          left <= 0 ||
+          (mode === "video" && v.duration - v.currentTime < 0.14 && left < 0.25)
+        ) {
           let { count, widths, bad } = job;
           finish(
             count < 10 || widths.length < count * 0.8
@@ -411,6 +417,11 @@ async function start(file) {
       if (id !== seq) return;
       if (mode === "video" && v.videoWidth < v.videoHeight)
         throw Error("请导入横屏视频");
+      if (mode === "video") {
+        v.pause();
+        snapshot(v, v.videoWidth, v.videoHeight);
+        $("play").textContent = "播放";
+      }
       v.onended = () => {
         if (job) finish("视频结束，未完成十秒检测");
         $("play").textContent = "重播";
@@ -499,8 +510,12 @@ wide.onclick = (e) => {
   render();
 };
 $("run").onclick = () => {
+  if (mode === "video" && v.duration - v.currentTime < 10.2) {
+    if (v.duration < 10) return finish("片段不足十秒，请换用更长的视频。");
+    v.currentTime = 0;
+  }
   if (v.paused) {
-    v.play();
+    v.play().catch(() => finish("播放受限，请先点击播放。"));
     $("play").textContent = "暂停";
   }
   job = { start: performance.now(), count: 0, widths: [], bad: 0 };
