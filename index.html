@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>FrameFit 拍摄取景助手 · 横拍转竖屏实时预览</title>
+    <meta
+      name="description"
+      content="在本机检测单人口播的人物比例，预览 16:9 横拍裁成 9:16 后的画面。支持摄像头、截图和视频。"
+    />
+    <link rel="canonical" href="https://framefit.zaowujuzhen.com/" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="icon" href="./mark.svg" />
+    <link rel="manifest" href="./app.webmanifest" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./"
+        ><img src="/mark.svg" width="34" alt="" />FrameFit</a
+      >
+      <nav>
+        <a href="https://zaowujuzhen.com/tools/framefit">使用说明</a
+        ><a href="https://github.com/cellinlab/framefit">GitHub ↗</a
+        ><a href="https://zaowujuzhen.com/tools">造物矩阵</a>
+      </nav>
+    </header>
+    <main>
+      <div class="bar">
+        <div>
+          <h1>拍摄取景助手</h1>
+          <small>单人口播 · 取景画面仅在本机处理</small>
+        </div>
+        <div class="row">
+          <button id="upload">
+            <i data-lucide="image-plus"></i>导入图片或视频</button
+          ><input
+            type="file"
+            hidden
+            id="file"
+            accept="image/*,video/*"
+          /><button class="primary" id="camera">
+            <i data-lucide="video"></i>开启摄像头
+          </button>
+        </div>
+      </div>
+      <section id="panel">
+        <div class="monitors">
+          <div>
+            <span class="tag" id="source">示意图 · 16:9</span
+            ><canvas
+              id="wide"
+              width="1280"
+              height="720"
+              aria-label="横拍画面"
+            ></canvas>
+          </div>
+          <div>
+            <span class="tag">9:16</span
+            ><canvas
+              id="tall"
+              width="405"
+              height="720"
+              aria-label="竖裁预览"
+            ></canvas>
+          </div>
+        </div>
+        <div class="toolbar row">
+          <button id="guides" aria-pressed="true">取景线</button
+          ><button id="overlay" aria-pressed="true">包装示意</button
+          ><button id="flip" hidden>切换镜头</button
+          ><button id="play" hidden>播放</button
+          ><button id="measure">手动量头宽</button
+          ><button id="full" title="全屏" aria-label="全屏">
+            <i data-lucide="maximize"></i>
+          </button>
+        </div>
+        <div id="advice" role="status">选择摄像头或文件开始检测</div>
+        <div class="stats">
+          <div>竖屏头宽<b id="width">—</b></div>
+          <div>头顶位置<b id="top">—</b></div>
+          <div>眼睛高度<b id="eye">—</b></div>
+          <div>下巴位置<b id="chin">—</b></div>
+          <div>机位距离<b id="dist">—</b></div>
+        </div>
+      </section>
+      <div class="settings">
+        <div>
+          <h2>取景设置</h2>
+          <label
+            >构图预设<select id="preset">
+              <option value="diary">造物日记</option>
+              <option value="talk">通用口播</option>
+            </select></label
+          >
+          <label
+            >竖裁位置<input
+              type="range"
+              min="0"
+              max="100"
+              value="50"
+              id="anchor"
+            /><output id="pos">50%</output></label
+          >
+          <label
+            >目标头宽<input
+              type="range"
+              min="40"
+              max="56"
+              value="48"
+              id="target"
+            /><output id="aim">48%</output></label
+          >
+          <div class="row">
+            <button id="reset">恢复默认</button
+            ><button id="save">记住设置</button
+            ><button id="export">导出 JSON</button>
+          </div>
+        </div>
+        <div>
+          <h2>动态检测</h2>
+          <p>
+            坐直说话、自然前倾，再回到原位。检测会记录头部越界情况，手势和发梢请看画面复核。
+          </p>
+          <div class="row">
+            <button class="primary" id="run" disabled>开始 10 秒检测</button
+            ><label><input type="checkbox" id="voice" />语音提示</label>
+          </div>
+          <p id="report" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="bar">
+        <h2>六平台构图预览</h2>
+        <div class="row">
+          <button id="mask" aria-pressed="true">遮挡示意</button
+          ><button id="zoom" aria-pressed="false">横版推近 1.2×</button>
+        </div>
+      </div>
+      <div id="grid"></div>
+      <p>
+        竖版按青框裁切。门板、字幕与平台遮挡均为示意。头宽和发际上沿由面部关键点估算，距离倍数仅适合同焦段试拍，1×
+        表示保持原距离。浏览器和拍摄 App
+        的视野可能不同，用正式横拍截图再检查一次。
+      </p>
+      <video id="video" hidden muted playsinline></video>
+      <footer>
+        FrameFit　/　<a href="https://github.com/cellinlab/framefit#关于作者"
+          >关注与支持 Cell 细胞 ↗</a
+        >
+      </footer>
+    </main>
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
