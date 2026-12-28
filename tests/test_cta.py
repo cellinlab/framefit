@@ -8,11 +8,11 @@ class AuthorTest(unittest.TestCase):
         if config['owner']!='cell':
             self.skipTest('Custom author')
         regions=[]
-        for path in ['README.md','README.zh-CN.md']:
+        for path in ['README.md','README.zh-CN.md','README.en.md']:
             text=(root/path).read_text()
             block=text.split('<!-- bip:creator:start -->')[1].split('<!-- bip:creator:end -->')[0]
             self.assertNotIn('<details',text)
             for item in [*config['cell']['assets'],*config['cell']['links']]:
                 self.assertIn(item,block)
             regions.append(block)
-        self.assertEqual(*regions)
+        self.assertEqual(regions, [regions[0]] * 3)

@@ -1,23 +1,45 @@
 <!-- bip:project:start -->
-# FrameFit
+# FrameFit · 拍摄取景助手
 
-[中文说明](README.zh-CN.md) · [Try it online](https://framefit.zaowujuzhen.com/) · [Guide](https://zaowujuzhen.com/tools/framefit)
+[English](README.en.md) · [在线体验](https://framefit.zaowujuzhen.com/) · [使用指南](https://zaowujuzhen.com/tools/framefit)
 
-Check how a landscape talking-head shot will look in portrait before you record. A full-height 9:16 crop keeps only 31.64% of a 16:9 frame. A head spanning 24% of the source will fill about 76% of the crop.
+一段横拍口播裁成竖屏，脸怎么突然大了？16:9 满高裁成 9:16，只留下原宽的 31.64%。头宽原来占 24%，竖屏就会占约 76%。
 
-![Landscape and portrait framing demo](specs/preview.png)
+![取景示意](specs/preview.png)
 
-## Try a shot
+## v0.2.0
 
-Open a camera or import a landscape photo or video. Match the lens to your recording app. The cyan crop, green target and estimated head width update locally. Use the manual option to click the widest points on the landscape image. At 72% width with a 48% target, try moving the camera to 1.5 times its current distance at the same focal length.
+FrameFit v0.2.0 的十秒取景检测会分三段提示你坐直说话、自然前倾、回位做手势，并按段分开汇报可用样本和最大头宽。导入视频后可以跳转到风险点复查，使用摄像头时没有回放，检测也只估计单人头部，发梢和手势需要你目测确认。`framefit.json` 可以交给 FrameFlow `init --fit` 导入竖裁位置，使用时请保持画幅比例一致。
 
-Run the ten-second check while speaking and leaning forward. Review the six output previews and save local settings or export JSON. The interface is in Chinese. No microphone or frame uploads. Face landmarks estimate one frontal subject. Check hair, gestures, subtitles and platform controls visually. Distances are relative and overlays are illustrative.
+## 使用说明
 
-## Run and deploy
+1. 横放手机并开启摄像头，或导入本机横屏图片、视频。若浏览器无法解码，改用截图。工具不申请麦克风权限，画面仅在本机处理。
+2. 青框是裁切区域，绿框是头部参考范围，橙色短线是估算宽度。正对镜头，以自然姿态试拍。选「手动量头宽」后，在横图分别点击两侧耳朵或发梢最宽处。返回自动模式后继续检测。
+3. 保持焦段不变。竖屏头宽 72%、目标 48%，就先把镜头到脸的距离调到原来的 1.5 倍。滑动竖裁位置只改变左右构图。
+4. 用十秒检测检查前倾。视频需要至少十秒剩余时长。六平台的按钮、门板和字幕是模拟，发梢、手势及真实客户端仍需目测。模型只估算单人正脸，不能推断绝对距离。
+5. 「记住设置」只在本地保存预设、目标和竖裁位置。JSON 可交给后期参考。
 
-Use Node.js 22+, `npm ci` and `npm run dev`. The first run downloads and verifies the pinned model. Run `npm test`, `python3 scripts/check_template.py --project` and `npm run build`. Serve dist over HTTPS with the WASM and model directories intact. For contributions include device, browser and reproduction steps without private footage.
+## 开发与部署
 
-## Credits
+使用 Node.js 22 或更新版。运行 `npm ci`、`npm run dev`。首次准备时需联网下载模型，脚本会核对 SHA-256。运行 `npm test`、`python3 scripts/check_template.py --project` 和 `npm run build`。将 dist 发布到 HTTPS 静态站，保留 wasm 与 models 目录。欢迎提交带有浏览器、设备和复现步骤的 issue，避免上传私人素材。
+
+## 鸣谢
+
+这次更新特别鸣谢 [lishanglong90/koubou-video-edit](https://github.com/lishanglong90/koubou-video-edit) 在剪口、变速与时间换算方面的启发，以及 [oil-oil/oil-media-skills](https://github.com/oil-oil/oil-media-skills) 和关联项目在口语、选帧与复核方面的参考。这批项目属于整条工作流的方法参考，并非软件依赖，其余项目可查看另附的完整表格。分工上 FrameFit 专注开拍前的取景，FrameFlow 处理后期。
+
+| [学习来源与版本](specs/v0.2.md) | 借鉴的方法 |
+| --- | --- |
+| [lishanglong90/koubou-video-edit](https://github.com/lishanglong90/koubou-video-edit/tree/b62cc1a6594522e7d8ec23d82d0753d6178ed836) | 剪口与停顿、变速后的时间换算 |
+| [oil-oil/oil-media-skills](https://github.com/oil-oil/oil-media-skills/tree/c7d154a8cd96dbceab933ace010f7690160c472d) | oil-content-plan 同周期选题对照、oil-video-script 口语样本 |
+| [oil-oil/video-editor](https://github.com/oil-oil/video-editor/tree/c3176ce97c9ab2f356bc51a88194630808d89ad7) | 重说时保留后一次有效表达 |
+| [oil-oil/oil-studio-skill](https://github.com/oil-oil/oil-studio-skill/tree/2fa3023be2616a0417113a2c1f92421e1a48a019) | 保护录屏里唯一一次操作 |
+| [oil-oil/oil-cover](https://github.com/oil-oil/oil-cover/tree/8fdff94fba434d114502c4ee9fd02c5c07f279ab) | 按区间选帧，分别检查横竖构图 |
+| [oil-oil/oil-subtitle](https://github.com/oil-oil/oil-subtitle/tree/1186fa618bbaf5fcf5898fee5cd6dfe79240403d) | 从字幕修订提出词表候选 |
+| [oil-oil/oil-slide](https://github.com/oil-oil/oil-slide/tree/1485b3a35adc04247ac9552d37e85e53cec6df70) | 连看相邻画面 |
+| [oil-oil/oil-video](https://github.com/oil-oil/oil-video/tree/7b18f479b2c28b884164eed27eb1979488b21f2a) | 带声预览，复核节奏 |
+| [oil-oil/xhs-check](https://github.com/oil-oil/xhs-check/tree/c3a781dbfe632dbd0d80e6f0ec6138211bc659b3) | 抽样复核画面隐私 |
+| [oil-oil/video-publisher-skill](https://github.com/oil-oil/video-publisher-skill/tree/b615eacfbd41dde0e268e7e2a52fe6bd69011409) | 逐平台核对交付版本 |
+
 
 [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) · [Lucide](https://lucide.dev/) · [BIP template](https://github.com/cellinlab/vibecoding-bip-template). Third-party assets retain their respective licenses.
 

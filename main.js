@@ -1,5 +1,5 @@
 import { createIcons, ImagePlus, Video, Maximize } from "lucide";
-import { crop, assess, estimate } from "./framing";
+import { crop, assess, estimate, phaseAt, motions, summarize } from "./framing";
 createIcons({ icons: { ImagePlus, Video, Maximize } });
 const $ = (id) => document.getElementById(id),
   v = $("video"),
@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id),
   tall = $("tall");
 const buf = document.createElement("canvas"),
   ctx = buf.getContext("2d");
-// Day 375 outputs. Keep the subtitle language independent of orientation.
+// Keep the subtitle language independent of orientation.
 const bilingual = new Set(["小红书", "B 站", "YouTube", "X"]);
 const platforms = ["视频号", "抖音", "小红书", "B 站", "YouTube", "X"].map(
   (name, i) => {
@@ -317,39 +317,54 @@ function tick(t) {
       analyze();
       render();
       if (job) {
-        job.count++;
-        if (face) {
-          job.widths.push(measured.width);
-          if (measured.warning) job.bad++;
-        }
-        const left = 10 - (t - job.start) / 1000;
-        $("report").textContent =
-          "剩余 " + Math.ceil(Math.max(0, left)) + " 秒";
-        if (
-          left <= 0 ||
-          (mode === "video" && v.duration - v.currentTime < 0.14 && left < 0.25)
-        ) {
-          let { count, widths, bad } = job;
-          finish(
-            count < 10 || widths.length < count * 0.8
-              ? "有效单人画面不足 80%，请重新检测。"
-              : "最大头宽 " +
-                  pct(Math.max(...widths)) +
-                  " · " +
-                  bad +
-                  " / " +
-                  widths.length +
-                  " 个有效样本超出参考范围。未识别 " +
-                  (count - widths.length) +
-                  " 帧。",
-          );
-        }
+        const elapsed = mode === "video"
+          ? Math.max(0, v.currentTime - job.offset)
+          : (t - job.start) / 1000;
+        const prompt = motions[phaseAt(elapsed)];
+        $("report").textContent = prompt + " · 剩余 " +
+          Math.ceil(Math.max(0, 10 - elapsed)) + " 秒";
+        if (elapsed <= 10) job.samples.push({
+          elapsed, second: mode === "video" ? v.currentTime : undefined,
+          width: face && measured?.width, warning: measured?.warning,
+        });
+        if (elapsed >= 10 ||
+          (mode === "video" && v.duration - v.currentTime < 0.14 && elapsed >= 9.75))
+          completeCheck();
       }
     }
   }
   requestAnimationFrame(tick);
 }
+function completeCheck() {
+  const rows = summarize(job.samples);
+  finish(rows.every((r) => r.enough)
+    ? "检测完成，手势和发梢请目测。"
+    : "有阶段样本不足，每段需至少 4 个有效样本且占比达 80%。请重测。");
+  if (mode === "video") {
+    v.pause();
+    $("play").textContent = "播放";
+  }
+  for (const r of rows) {
+    const row = document.createElement("p");
+    row.textContent = r.name + " · " + r.valid + "/" + r.total +
+      (r.enough ? " 有效 · 最大头宽 " + pct(r.maxWidth) +
+        " · " + r.warnings + " 次提醒" : " · 样本不足");
+    if (r.reason) row.append(" · " + r.reason);
+    if (Number.isFinite(r.second)) {
+      const link = document.createElement("button");
+      link.textContent = "回看 " + r.second.toFixed(2) + " 秒";
+      link.onclick = () => {
+        v.pause();
+        $("play").textContent = "播放";
+        v.currentTime = r.second;
+      };
+      row.append(" ", link);
+    }
+    $("phases").append(row);
+  }
+}
 function finish(s) {
+  $("phases").replaceChildren();
   job = null;
   $("report").textContent = s;
   render();
@@ -436,7 +451,8 @@ async function start(file) {
         $("play").textContent = "播放";
       }
       v.onended = () => {
-        if (job) finish("视频结束，未完成十秒检测");
+        if (job && v.duration - job.offset >= 10) completeCheck();
+        else if (job) finish("视频结束，未完成十秒检测");
         $("play").textContent = "重播";
       };
     }
@@ -498,7 +514,7 @@ $("measure").onclick = () => {
     v.pause();
     $("play").textContent = "播放";
   }
-  if (job) finish("已中止");
+  finish("");
   if (points || manual) {
     points = manual = null;
     $("measure").textContent = "手动量头宽";
@@ -531,7 +547,8 @@ $("run").onclick = () => {
     v.play().catch(() => finish("播放受限，请先点击播放。"));
     $("play").textContent = "暂停";
   }
-  job = { start: performance.now(), count: 0, widths: [], bad: 0 };
+  $("phases").replaceChildren();
+  job = { start: performance.now(), offset: v.currentTime, samples: [] };
   $("report").textContent = "检测中…";
   render();
 };

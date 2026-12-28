@@ -28,3 +28,25 @@ export function assess(face, window, target, diary) {
     warning = "微调机位，让眼睛靠近参考框中线";
   return { warning, width, ratio: width / target, center };
 }
+
+// Keep sparse measurements only for this check. Never retain images or landmarks.
+export const motions = ["坐直说话", "自然前倾", "回位做手势"];
+export const phaseAt = (seconds) => (seconds < 3 ? 0 : seconds < 7 ? 1 : 2);
+
+export function summarize(samples) {
+  return motions.map((name, i) => {
+    const group = samples.filter((s) => phaseAt(s.elapsed) === i);
+    const hits = group.filter((s) => Number.isFinite(s.width));
+    const risks = hits.filter((s) => s.warning);
+    const peak = (rows) => rows.reduce(
+      (a, b) => (!a || b.width > a.width ? b : a), null,
+    );
+    const enough = hits.length >= 4 && hits.length >= group.length * 0.8;
+    const point = peak(risks) || peak(hits);
+    return {
+      name, enough, total: group.length, valid: hits.length,
+      warnings: risks.length, maxWidth: peak(hits)?.width,
+      second: point?.second, reason: point?.warning,
+    };
+  });
+}

@@ -16,7 +16,7 @@ class TemplateChecks(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
-        for path in ['README.md', 'README.zh-CN.md', 'AGENTS.md', 'LICENSE', 'template.config.json', 'specs', 'public', '.agents']:
+        for path in ['README.md', 'README.zh-CN.md', 'README.en.md', 'AGENTS.md', 'LICENSE', 'template.config.json', 'specs', 'public', '.agents']:
             src, dst = ROOT / path, self.root / path
             shutil.copytree(src, dst) if src.is_dir() else shutil.copy2(src, dst)
 

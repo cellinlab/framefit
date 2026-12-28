@@ -122,13 +122,14 @@
         <div>
           <h2>动态检测</h2>
           <p>
-            坐直说话、自然前倾，再回到原位。检测会记录头部越界情况，手势和发梢请看画面复核。
+            0–3 秒坐直说话，3–7 秒自然前倾，最后 3 秒回位做手势。检测会记录头部越界情况，手势和发梢请看画面复核。
           </p>
           <div class="row">
             <button class="primary" id="run" disabled>开始 10 秒检测</button
             ><label><input type="checkbox" id="voice" />语音提示</label>
           </div>
           <p id="report" aria-live="polite"></p>
+          <div id="phases"></div>
         </div>
       </div>
       <div class="bar">

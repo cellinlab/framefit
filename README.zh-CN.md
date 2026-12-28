@@ -1,27 +1,7 @@
 <!-- bip:project:start -->
 # FrameFit · 拍摄取景助手
 
-[English](README.md) · [在线体验](https://framefit.zaowujuzhen.com/) · [使用指南](https://zaowujuzhen.com/tools/framefit)
-
-一段横拍口播裁成竖屏，脸怎么突然大了？16:9 满高裁成 9:16，只留下原宽的 31.64%。头宽原来占 24%，竖屏就会占约 76%。
-
-![取景示意](specs/preview.png)
-
-## 使用说明
-
-1. 横放手机并开启摄像头，或导入本机横屏图片、视频。若浏览器无法解码，改用截图。工具不申请麦克风权限，画面仅在本机处理。
-2. 青框是裁切区域，绿框是头部参考范围，橙色短线是估算宽度。正对镜头，以自然姿态试拍。选「手动量头宽」后，在横图分别点击两侧耳朵或发梢最宽处。返回自动模式后继续检测。
-3. 保持焦段不变。竖屏头宽 72%、目标 48%，就先把镜头到脸的距离调到原来的 1.5 倍。滑动竖裁位置只改变左右构图。
-4. 用十秒检测检查前倾。视频需要至少十秒剩余时长。六平台的按钮、门板和字幕是模拟，发梢、手势及真实客户端仍需目测。模型只估算单人正脸，不能推断绝对距离。
-5. 「记住设置」只在本地保存预设、目标和竖裁位置。JSON 可交给后期参考。
-
-## 开发与部署
-
-使用 Node.js 22 或更新版。运行 `npm ci`、`npm run dev`。首次准备时需联网下载模型，脚本会核对 SHA-256。运行 `npm test`、`python3 scripts/check_template.py --project` 和 `npm run build`。将 dist 发布到 HTTPS 静态站，保留 wasm 与 models 目录。欢迎提交带有浏览器、设备和复现步骤的 issue，避免上传私人素材。
-
-## Credits
-
-[MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) · [Lucide](https://lucide.dev/) · [BIP template](https://github.com/cellinlab/vibecoding-bip-template). Third-party assets retain their respective licenses.
+[中文说明](README.md) · [English](README.en.md)
 
 ## 造物矩阵
 
