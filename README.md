@@ -7,6 +7,12 @@
 
 ![取景示意](specs/preview.png)
 
+## v0.3.0
+
+v0.3.0 为本地导入的横拍视频加入「批注与复看」，不适用摄像头和静态图。暂停定位后在画面拖框，会即时显示选区在竖裁中保留、切一部分或完全丢失。支持记单点、区间、保护片段和锁定节奏，也能在列表回看和删除。关闭页面前导出含 SHA-256 的 `framefit-notes.json`，给 FrameFlow 的 `studio.py bench` 读取。`framefit.json` 仍只交构图，兼容 `init --fit`。
+
+[交接与验证](specs/v0.3.md) · [FrameFlow 操作手册](https://github.com/cellinlab/frameflow/blob/v0.3.0/docs/workbench.md)
+
 ## v0.2.0
 
 FrameFit v0.2.0 的十秒取景检测会分三段提示你坐直说话、自然前倾、回位做手势，并按段分开汇报可用样本和最大头宽。导入视频后可以跳转到风险点复查，使用摄像头时没有回放，检测也只估计单人头部，发梢和手势需要你目测确认。`framefit.json` 可以交给 FrameFlow `init --fit` 导入竖裁位置，使用时请保持画幅比例一致。
@@ -24,6 +30,8 @@ FrameFit v0.2.0 的十秒取景检测会分三段提示你坐直说话、自然�
 使用 Node.js 22 或更新版。运行 `npm ci`、`npm run dev`。首次准备时需联网下载模型，脚本会核对 SHA-256。运行 `npm test`、`python3 scripts/check_template.py --project` 和 `npm run build`。将 dist 发布到 HTTPS 静态站，保留 wasm 与 models 目录。欢迎提交带有浏览器、设备和复现步骤的 issue，避免上传私人素材。
 
 ## 鸣谢
+
+FrameFit 与 FrameFlow 的共同工作流特别鸣谢 Paidax01 的 [FrameGo](https://github.com/Paidax01/framego-skill) 批注与修订思路，以及守拙 Shouzhuo03 的 [Shouzhuo Cursor](https://github.com/Shouzhuo03/Shouzhuo-Cursor-Skill) 光标路径与回弹和 [Shouzhuo SFX](https://github.com/Shouzhuo03/Shouzhuo-SFX-skill) 动作声设计。以上均为方法参考并独立实现。FrameFit 只负责取景与标注，光标与音效在 FrameFlow 里处理。
 
 这次更新特别鸣谢 [lishanglong90/koubou-video-edit](https://github.com/lishanglong90/koubou-video-edit) 在剪口、变速与时间换算方面的启发，以及 [oil-oil/oil-media-skills](https://github.com/oil-oil/oil-media-skills) 和关联项目在口语、选帧与复核方面的参考。这批项目属于整条工作流的方法参考，并非软件依赖，其余项目可查看另附的完整表格。分工上 FrameFit 专注开拍前的取景，FrameFlow 处理后期。
 

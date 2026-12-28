@@ -1,3 +1,4 @@
+import { bindReview } from "./review.js";
 import { createIcons, ImagePlus, Video, Maximize } from "lucide";
 import { crop, assess, estimate, phaseAt, motions, summarize } from "./framing";
 createIcons({ icons: { ImagePlus, Video, Maximize } });
@@ -46,6 +47,16 @@ let mode = "demo",
   speakAt = 0,
   problem = "",
   measured;
+const review = bindReview(v, () => {
+  v.pause();
+  $("play").textContent = "播放";
+  if (job) finish("已暂停，请重新开始");
+  if (manual || points) {
+    manual = points = null;
+    $("measure").textContent = "手动量头宽";
+    tick.time = null;
+  }
+});
 const config = () => ({
   anchor: +$("anchor").value / 100,
   target: +$("target").value / 100,
@@ -356,7 +367,7 @@ function completeCheck() {
       link.onclick = () => {
         v.pause();
         $("play").textContent = "播放";
-        v.currentTime = r.second;
+        review.move(r.second);
       };
       row.append(" ", link);
     }
@@ -370,6 +381,7 @@ function finish(s) {
   render();
 }
 function stop() {
+  review.reset(null);
   seq++;
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
@@ -401,6 +413,7 @@ function label() {
       : v.videoWidth + " × " + v.videoHeight);
 }
 async function start(file) {
+  if (!review.maySwitch()) return;
   stop();
   let id = seq;
   try {
@@ -447,6 +460,7 @@ async function start(file) {
         throw Error("请导入横屏视频");
       if (mode === "video") {
         v.pause();
+        review.reset(file);
         snapshot(v, v.videoWidth, v.videoHeight);
         $("play").textContent = "播放";
       }
@@ -506,6 +520,7 @@ $("play").onclick = () => {
   }
 };
 $("measure").onclick = () => {
+  review.close();
   if (mode === "demo") {
     problem = "请先开启摄像头或导入素材";
     return render();
@@ -539,6 +554,7 @@ wide.onclick = (e) => {
   render();
 };
 $("run").onclick = () => {
+  review.close();
   if (mode === "video" && v.duration - v.currentTime < 10.2) {
     if (v.duration < 10) return finish("片段不足十秒，请换用更长的视频。");
     v.currentTime = 0;

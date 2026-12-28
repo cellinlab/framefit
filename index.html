@@ -56,6 +56,9 @@
               height="720"
               aria-label="横拍画面"
             ></canvas>
+            <div id="selection" hidden aria-label="在横拍画面拖动以框选">
+              <div id="region" hidden></div>
+            </div>
           </div>
           <div>
             <span class="tag">9:16</span
@@ -77,6 +80,35 @@
             <i data-lucide="maximize"></i>
           </button>
         </div>
+        <details id="review" hidden>
+          <summary>批注与复看 <span>仅本机</span></summary>
+          <div class="row">
+            <input id="seek" type="range" min="0" step="0.001" aria-label="定位视频秒数" />
+            <output id="now"></output>
+          </div>
+          <div class="row">
+            <small>在横拍画面拖动框选，留空可记整帧。</small>
+            <button id="unbox">清除选区</button>
+            <output id="cropCheck" aria-live="polite"></output>
+          </div>
+          <div class="row controls">
+            <select id="kind" aria-label="批注类型">
+              <option value="layout">构图</option>
+              <option value="comment">备注</option>
+              <option value="keep">保护片段</option>
+              <option value="pace">锁定节奏</option>
+            </select>
+            <input id="until" type="number" min="0" step="0.001" placeholder="结束秒数（可选）" aria-label="结束秒数" />
+            <input id="memo" type="text" maxlength="1200" placeholder="记下要复看的位置或动作" aria-label="批注内容" />
+            <button id="mark" class="primary">记一条</button>
+          </div>
+          <ol id="marks"></ol>
+          <div class="row">
+            <button id="notes" disabled>导出批注</button>
+            <small>交给 FrameFlow，包含文字、位置和文件指纹。构图设置另存。</small>
+          </div>
+          <output id="feedback" role="status"></output>
+        </details>
         <div id="advice" role="status">选择摄像头或文件开始检测</div>
         <div class="stats">
           <div>竖屏头宽<b id="width">—</b></div>

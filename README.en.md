@@ -7,6 +7,12 @@ Check how a landscape talking-head shot will look in portrait before you record.
 
 ![Landscape and portrait framing demo](specs/preview.png)
 
+## v0.3.0
+
+FrameFit v0.3.0 adds local review notes for imported landscape videos, not cameras or still images. Pause to seek and drag a box on the landscape frame to see immediately whether the selection is kept, partially clipped, or lost in the current vertical crop. You can log points or ranges, protect clips, lock pacing, and review or delete notes. Before closing the page, export `framefit-notes.json` with a local SHA-256 hash for FrameFlow's `studio.py bench`, while `framefit.json` stays framing-only for `init --fit`.
+
+[Export contract](specs/v0.3.md) · [FrameFlow CLI](https://github.com/cellinlab/frameflow/blob/v0.3.0/docs/workbench.md)
+
 ## v0.2.0
 
 In FrameFit v0.2.0, the 10-second framing check walks you through three segments for sitting upright while speaking, leaning forward naturally, and returning to position to gesture, reporting usable samples and maximum head width separately for each segment. With imported videos you can jump to risk points for review, while using a camera has no playback, and because detection only estimates a single person's head, hair tips and hand gestures need your visual check. You can pass `framefit.json` to FrameFlow `init --fit` to import the vertical crop position as long as the aspect ratio matches.
@@ -22,6 +28,8 @@ Run the ten-second check while speaking and leaning forward. Review the six outp
 Use Node.js 22+, `npm ci` and `npm run dev`. The first run downloads and verifies the pinned model. Run `npm test`, `python3 scripts/check_template.py --project` and `npm run build`. Serve dist over HTTPS with the WASM and model directories intact. For contributions include device, browser and reproduction steps without private footage.
 
 ## Acknowledgments
+
+For the shared workflow across FrameFit and FrameFlow, special thanks to Paidax01 for [FrameGo](https://github.com/Paidax01/framego-skill) on annotation and revision ideas, and to Shouzhuo03 (守拙) for [Shouzhuo Cursor](https://github.com/Shouzhuo03/Shouzhuo-Cursor-Skill) on cursor path and rebound and [Shouzhuo SFX](https://github.com/Shouzhuo03/Shouzhuo-SFX-skill) on action sound design. All three are methodological references with independent implementations. FrameFit handles framing and annotation only, while cursor and sound effects live in FrameFlow.
 
 Special thanks go to [lishanglong90/koubou-video-edit](https://github.com/lishanglong90/koubou-video-edit) for references on cut points, speed changes, and time conversion, and to [oil-oil/oil-media-skills](https://github.com/oil-oil/oil-media-skills) and its related projects for spoken delivery, frame selection, and review. These projects serve as workflow methodology references rather than software dependencies, and the rest of the related projects are listed in the accompanying table. Within this workflow, FrameFit focuses on pre-shoot framing while FrameFlow handles post-production.
 
